@@ -54,8 +54,16 @@ $$;
 begin;
 select pg_temp.como(null);
 do $$ begin
-  if (select count(*) from public.alunos) <> 0 then raise exception 'FALHA: anon lê alunos'; end if;
-  if (select count(*) from public.perfis) <> 0 then raise exception 'FALHA: anon lê perfis'; end if;
+  begin
+    perform count(*) from public.alunos;
+    raise exception 'FALHA: anon lê alunos';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform count(*) from public.perfis;
+    raise exception 'FALHA: anon lê perfis';
+  exception when insufficient_privilege then null;
+  end;
   if (select count(*) from public.avisos) <> 1 then raise exception 'FALHA: anon não lê aviso público'; end if;
   begin
     perform public.admin_listar_documentos();
@@ -248,5 +256,28 @@ do $$ begin
     raise exception 'FALHA: _staging_cadastro_check ainda existe';
   end if;
 end $$;
+
+-- ------------------------------------------------------------ anon sem escrita (Etapa 5)
+-- anon só lê avisos; nenhuma tabela, nem as criadas depois, aceita escrita.
+begin;
+create table public._teste_privilegio_padrao (id int);
+do $$
+declare
+  t regclass;
+  priv text;
+begin
+  for t in select c.oid::regclass from pg_class c
+           where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p', 'v', 'm', 'f') loop
+    foreach priv in array array['INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'REFERENCES', 'TRIGGER'] loop
+      if has_table_privilege('anon', t, priv) then
+        raise exception 'FALHA: anon tem % em %', priv, t;
+      end if;
+    end loop;
+    if has_table_privilege('anon', t, 'SELECT') <> (t = 'public.avisos'::regclass) then
+      raise exception 'FALHA: SELECT de anon em % fora do esperado', t;
+    end if;
+  end loop;
+end $$;
+rollback;
 
 select 'rls_seguranca: todos os testes passaram' as resultado;

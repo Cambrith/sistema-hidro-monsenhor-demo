@@ -1,6 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { respostaJson, respostaPreflight } from "../_shared/cors.ts";
 import webpush from "npm:web-push@3.6.7";
+import { lerAvisoId } from "./logica.ts";
 
 const supabaseAdmin = createClient(
   Deno.env.get("SUPABASE_URL")!,
@@ -38,8 +39,8 @@ Deno.serve(async (req) => {
       return resposta({ ok: false, erro: "Acesso negado" }, 403);
     }
 
-    const { aviso_id } = await req.json();
-    if (!aviso_id) return resposta({ ok: false, erro: "aviso_id obrigatório" }, 400);
+    const aviso_id = lerAvisoId(await req.json());
+    if (!aviso_id) return resposta({ ok: false, erro: "aviso_id inválido" }, 400);
 
     const { data: aviso, error: erroAviso } = await supabaseAdmin
       .from("avisos")

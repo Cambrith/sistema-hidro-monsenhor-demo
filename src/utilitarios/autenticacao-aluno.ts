@@ -5,20 +5,16 @@ export type SessaoAluno = {
   nome: string;
 };
 
-export type FatorLogin = "mae" | "endereco" | "manual";
-
 type RespostaFuncao = {
   ok?: boolean;
   erro?: string;
-  fator?: FatorLogin;
   token_hash?: string;
   bloqueado?: boolean;
   segundosRestantes?: number;
 };
 
 export type ResultadoIdentificar =
-  | { ok: true; fator: FatorLogin }
-  | { ok: false; erro: string; bloqueado: boolean; segundosRestantes: number };
+  { ok: true } | { ok: false; erro: string; bloqueado: boolean; segundosRestantes: number };
 
 export type ResultadoVerificar =
   | { ok: true; sessao: SessaoAluno }
@@ -48,11 +44,10 @@ export async function getSessaoAluno(): Promise<SessaoAluno | null> {
   return { id: alunoId, nome: typeof nome === "string" ? nome : "" };
 }
 
-// Etapa 1: manda nome + nascimento, servidor diz qual é o 3º dado a pedir
-// (nome da mãe, endereço, ou "manual" quando o aluno não tem nenhum dos
-// dois cadastrado). Por segurança contra descoberta de cadastro, o servidor
-// finge sucesso mesmo quando o aluno não existe — então esta etapa quase
-// sempre "passa"; o dado de verdade só é conferido na etapa 2.
+// Etapa 1: manda nome + nascimento. Contra descoberta de cadastro, o servidor
+// responde igual exista o aluno ou não (só conta a tentativa) — então esta
+// etapa só falha por bloqueio ou erro; o dado de verdade é conferido na
+// etapa 2, com o nome da mãe ou o endereço.
 export async function identificarAluno(
   nomeCompleto: string,
   nascimento: string,
@@ -75,7 +70,7 @@ export async function identificarAluno(
     };
   }
 
-  if (!data.ok || !data.fator) {
+  if (!data.ok) {
     return {
       ok: false,
       erro: data.erro ?? "Não foi possível identificar seus dados.",
@@ -84,11 +79,11 @@ export async function identificarAluno(
     };
   }
 
-  return { ok: true, fator: data.fator };
+  return { ok: true };
 }
 
-// Etapa 2: confirma o 3º dado (nome da mãe ou endereço, conforme o "fator"
-// devolvido na etapa 1) e, se bater, já volta com a sessão pronta.
+// Etapa 2: confirma o 3º dado (nome da mãe ou endereço) e, se bater, já
+// volta com a sessão pronta.
 export async function verificarAluno(
   nomeCompleto: string,
   nascimento: string,

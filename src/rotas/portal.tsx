@@ -14,7 +14,6 @@ import {
   verificarAluno,
   sairAluno,
   type SessaoAluno,
-  type FatorLogin,
 } from "@/utilitarios/autenticacao-aluno";
 import { statusBloqueio, registrarTentativaFalha, limparTentativas } from "@/utilitarios/limite-requisicoes";
 import { statusValidade } from "@/utilitarios/validade";
@@ -28,7 +27,7 @@ import { PortalSidebar, type PendenciaDocumentos } from "@/componentes/barra-lat
 import { SinoAvisosPortal } from "@/componentes/sino-avisos-portal";
 import { PwaInstallBanner } from "@/componentes/banner-instalacao-app";
 import { useIsStandalone } from "@/hooks/use-install-prompt";
-import { ArrowLeft, Info, Loader2 } from "lucide-react";
+import { ArrowLeft, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import logo from "@/imagens/logo.png";
 
@@ -254,21 +253,11 @@ function dataNascimentoParaISO(valor: string): string | null {
   return `${ano}-${mes}-${dia}`;
 }
 
-type EtapaLogin = "identificar" | "verificar" | "manual";
+type EtapaLogin = "identificar" | "verificar";
 
 const ESCOPO_BLOQUEIO_ALUNO = "aluno";
 const MAX_TENTATIVAS_ALUNO = 5;
 const BLOQUEIO_ALUNO_MS = 5 * 60 * 1000;
-
-function rotuloTerceiroFator(fator: FatorLogin | null): string {
-  if (fator === "endereco") return "Endereço cadastrado";
-  return "Nome da mãe";
-}
-
-function placeholderTerceiroFator(fator: FatorLogin | null): string {
-  if (fator === "endereco") return "Rua, número, bairro...";
-  return "Nome completo da mãe";
-}
 
 function LoginAluno() {
   const isStandalone = useIsStandalone();
@@ -278,13 +267,11 @@ function LoginAluno() {
   const [nomeCompleto, setNomeCompleto] = useState("");
   const [nascimento, setNascimento] = useState("");
   const [nascimentoISO, setNascimentoISO] = useState<string | null>(null);
-  const [fator, setFator] = useState<FatorLogin | null>(null);
   const [valorTerceiroFator, setValorTerceiroFator] = useState("");
   const [entrando, setEntrando] = useState(false);
 
   function voltarParaIdentificacao() {
     setEtapa("identificar");
-    setFator(null);
     setValorTerceiroFator("");
   }
 
@@ -333,8 +320,9 @@ function LoginAluno() {
       }
 
       setNascimentoISO(iso);
-      setFator(resultado.fator);
-      setEtapa(resultado.fator === "manual" ? "manual" : "verificar");
+      // O servidor não diz se o aluno existe nem qual dado ele tem: o terceiro
+      // fator é sempre "nome da mãe ou endereço".
+      setEtapa("verificar");
     } catch (erro) {
       console.error("ERRO IDENTIFICAR ALUNO:", erro);
       toast.error("Não foi possível verificar seus dados agora. Tente novamente.");
@@ -360,7 +348,7 @@ function LoginAluno() {
     }
 
     if (!valorTerceiroFator.trim()) {
-      toast.error(`Informe ${fator === "endereco" ? "o endereço" : "o nome da mãe"} cadastrado.`);
+      toast.error("Informe o nome da mãe ou o endereço cadastrado.");
       return;
     }
 
@@ -511,15 +499,21 @@ function LoginAluno() {
               <CardContent>
                 <form onSubmit={handleVerificar} className="space-y-4">
                   <div className="space-y-1.5">
-                    <label className="text-sm font-medium">{rotuloTerceiroFator(fator)}</label>
+                    <label className="text-sm font-medium">
+                      Nome da mãe ou endereço cadastrado
+                    </label>
                     <Input
                       value={valorTerceiroFator}
                       onChange={(e) => setValorTerceiroFator(e.target.value)}
-                      placeholder={placeholderTerceiroFator(fator)}
+                      placeholder="Nome completo da mãe ou rua, número, bairro"
                       disabled={entrando}
                       autoComplete="off"
                       autoFocus
                     />
+                    <p className="text-xs leading-relaxed text-muted-foreground">
+                      Use um dos dois, como foi informado na matrícula. Se nenhum deles foi
+                      cadastrado, procure a secretaria do Centro Esportivo para liberar o acesso.
+                    </p>
                   </div>
                   <Button type="submit" className="w-full" size="lg" disabled={entrando}>
                     {entrando ? (
@@ -542,34 +536,6 @@ function LoginAluno() {
                   </button>
                 </form>
                 <RodapeAjuda isStandalone={isStandalone} />
-              </CardContent>
-            </>
-          )}
-
-          {etapa === "manual" && (
-            <>
-              <CardHeader className="space-y-2">
-                <CardTitle className="text-2xl">
-                  Não conseguimos confirmar automaticamente
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="flex gap-3 rounded-lg border border-border bg-muted/40 p-4 text-sm">
-                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                  <p className="leading-relaxed text-muted-foreground">
-                    Não encontramos nome da mãe nem endereço cadastrados pra confirmar sua
-                    identidade automaticamente. Procure a secretaria do Centro Esportivo pra liberar
-                    seu acesso ao portal.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={voltarParaIdentificacao}
-                  className="flex w-full items-center justify-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                  Voltar
-                </button>
               </CardContent>
             </>
           )}
