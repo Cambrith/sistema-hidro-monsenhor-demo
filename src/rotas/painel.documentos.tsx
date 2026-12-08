@@ -641,6 +641,11 @@ function RegistrarDialog({
       toast.error("Anexe ao menos um arquivo (foto ou PDF do documento).");
       return;
     }
+    // Mesmo teto do banco (documentos_aluno_nome_arquivo_tamanho).
+    if (arquivos.length > 10) {
+      toast.error("Anexe no máximo 10 arquivos.");
+      return;
+    }
     if (!validade) {
       toast.error("Informe a data de validade.");
       return;
