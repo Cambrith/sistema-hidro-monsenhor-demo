@@ -14,7 +14,7 @@ beforeAll(() => {
   vi.stubGlobal("Deno", { env: { get: () => undefined } });
 });
 
-const ORIGEM = "https://hidromonsenhor.web.app";
+const ORIGEM = "https://sistema-hidro-monsenhor-demo.vercel.app";
 const IP = "203.0.113.7";
 
 type Cadastro = { nascimento: string; aluno: AlunoLogin };

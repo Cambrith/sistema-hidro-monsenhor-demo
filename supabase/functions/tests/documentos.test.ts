@@ -13,7 +13,7 @@ beforeAll(() => {
   vi.stubGlobal("Deno", { env: { get: () => undefined } });
 });
 
-const ORIGEM = "https://hidromonsenhor.web.app";
+const ORIGEM = "https://sistema-hidro-monsenhor-demo.vercel.app";
 const ALUNO = "10000000-0000-4000-8000-000000000001";
 const OUTRO = "10000000-0000-4000-8000-000000000002";
 const DOC = "20000000-0000-4000-8000-000000000001";
