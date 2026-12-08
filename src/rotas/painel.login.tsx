@@ -159,7 +159,7 @@ function LoginPage() {
           className="pointer-events-none absolute -right-28 -top-28 h-80 w-80 rounded-full bg-white/10 blur-3xl"
         />
 
-        <div className="relative flex h-full flex-col justify-between p-9 xl:p-10">
+        <div className="relative mx-auto flex h-full w-full max-w-2xl flex-col justify-between p-9 xl:px-12 xl:py-10 2xl:py-14">
           <div className="flex items-center gap-5">
             <span className="grid h-24 w-24 shrink-0 place-items-center rounded-3xl bg-white/95 shadow-sm">
               <img
@@ -172,7 +172,7 @@ function LoginPage() {
             <div className="min-w-0 leading-tight">
               <p className="font-display text-2xl font-semibold">Hidro e Natação Monsenhor</p>
 
-              <p className="mt-1 max-w-107.5 text-sm leading-snug text-white/80">
+              <p className="mt-1 text-balance text-sm leading-snug text-white/80">
                 Centro Esportivo e Cultural Professora Marta Regina de Carvalho Ferreira
               </p>
             </div>
@@ -310,7 +310,7 @@ function LoginPage() {
 
             <div className="mt-6 text-center text-sm">
               <Link
-                to="/acesso"
+                to="/"
                 className="inline-flex items-center text-muted-foreground transition-colors hover:text-foreground"
               >
                 <ArrowLeft className="mr-1 h-4 w-4" />

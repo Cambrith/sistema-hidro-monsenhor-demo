@@ -189,7 +189,11 @@ function podeEntrarNaRota(pathname: string, sessao: Sessao | null) {
 // (todo o resto), igual ao padrão já usado em portal.tsx.
 function PainelRoot() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  if (pathname === "/painel/login") return <Outlet />;
+  // Ao sair do painel (ex.: "Voltar" do login), a location já mudou mas esta
+  // rota ainda está montada por um instante. Sem checar o prefixo, o
+  // AdminLayout montaria sem sessão e puxaria de volta para /painel/login.
+  const dentroDoPainel = pathname === "/painel" || pathname.startsWith("/painel/");
+  if (pathname === "/painel/login" || !dentroDoPainel) return <Outlet />;
   return <AdminLayout />;
 }
 
