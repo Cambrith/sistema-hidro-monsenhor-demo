@@ -35,4 +35,12 @@ for teste in "$RAIZ"/supabase/tests/[1-9]*.sql; do
   "${PSQL[@]}" -f "$teste"
 done
 
+# Testes que precisam de várias conexões ao mesmo tempo (ex.: rajadas).
+export PGHOST="$TMP" PGPORT="$PORTA" PGUSER=postgres PGDATABASE=teste
+for teste in "$RAIZ"/supabase/tests/[1-9]*.sh; do
+  [ -e "$teste" ] || continue
+  echo "teste: $(basename "$teste")"
+  bash "$teste"
+done
+
 echo "OK: todas as migrações e testes passaram."
