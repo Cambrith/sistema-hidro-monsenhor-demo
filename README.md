@@ -14,10 +14,8 @@
 
 **[▶ Abrir a demonstração ao vivo](https://sistema-hidro-monsenhor-demo.vercel.app)**
 
-Este repositório é a **versão de portfólio** de um sistema em uso real num
-centro público de natação e hidroginástica em Pedro do Rio, Petrópolis (RJ).
-Ele não aponta para nenhum ambiente real e traz **apenas dados fictícios**; o
-sistema em produção fica num repositório privado.
+Este repositório é a **versão de demonstração** de um sistema real de gestão
+para centros de natação e hidroginástica. Todos os dados são fictícios.
 
 ## Sumário
 
@@ -31,10 +29,9 @@ sistema em produção fica num repositório privado.
 
 ## Demonstração ao vivo e credenciais de teste
 
-A demonstração em <https://sistema-hidro-monsenhor-demo.vercel.app> roda sobre
-um projeto Supabase **isolado**, populado só com os dados de
-[`supabase/seed.demo.sql`](./supabase/seed.demo.sql). Todos os nomes,
-telefones, e-mails e endereços são inventados.
+A demonstração em <https://sistema-hidro-monsenhor-demo.vercel.app> usa um
+banco Supabase próprio, com dados de [`supabase/seed.demo.sql`](./supabase/seed.demo.sql).
+Tudo é inventado: **não insira informações pessoais reais**.
 
 | Perfil | Rota de acesso | Credenciais / como testar | Permissões no sistema |
 | --- | --- | --- | --- |
@@ -44,8 +41,10 @@ telefones, e-mails e endereços são inventados.
 | Aluno | [`/portal`](https://sistema-hidro-monsenhor-demo.vercel.app/portal) | nome **Ana Clara Exemplo** · nascimento **15/03/2015** · 3º fator (nome da mãe) **Maria Exemplo** | Apenas os próprios dados, presenças, avisos e documentos |
 
 > [!NOTE]
-> O plano gratuito do Supabase pausa o projeto após 7 dias sem uso. Se o
-> primeiro acesso demorar ou falhar, aguarde alguns instantes e tente de novo.
+> A demonstração roda no plano gratuito do Supabase, que pausa projetos após
+> alguns dias sem uso. Se ela não carregar os dados, pode estar pausada: abra
+> uma [issue](https://github.com/Cambrith/sistema-hidro-monsenhor-demo/issues)
+> e ela será reativada.
 
 ## Visão geral e funcionalidades por perfil
 
