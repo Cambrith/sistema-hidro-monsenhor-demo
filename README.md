@@ -11,6 +11,10 @@ Este repositório é a **versão de portfólio**. Ela não aponta para nenhum
 ambiente real e traz só **dados fictícios**. O sistema em produção fica num
 repositório privado.
 
+**Demonstração ao vivo:** https://sistema-hidro-monsenhor-demo.vercel.app
+(banco Supabase próprio, só com os dados fictícios de `supabase/seed.demo.sql`;
+os acessos de teste estão na tabela abaixo).
+
 ## Funcionalidades
 
 **Site público**
@@ -73,7 +77,7 @@ supabase functions serve   # em outro terminal, para o login do Portal do Aluno
 npm run dev
 ```
 
-### Acessos de demonstração (só na stack local)
+### Acessos de demonstração (stack local e demonstração ao vivo)
 
 | Onde | Usuário | Senha / dados |
 | --- | --- | --- |

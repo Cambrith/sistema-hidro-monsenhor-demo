@@ -6,10 +6,10 @@
 // separadas por vírgula. localhost só é aceito quando a função roda na stack
 // local (SUPABASE_URL em http://) ou se estiver listado em ALLOWED_ORIGINS.
 
-// Troque pelos domínios do seu deploy (ou use ALLOWED_ORIGINS).
+// Demonstração ao vivo. Num deploy próprio, troque pelos seus domínios
+// (ou use ALLOWED_ORIGINS).
 const ORIGENS_FIXAS = new Set<string>([
-  "https://seu-site.web.app",
-  "https://seu-site.firebaseapp.com",
+  "https://sistema-hidro-monsenhor-demo.vercel.app",
 ]);
 
 const PADROES = [
