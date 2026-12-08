@@ -48,7 +48,7 @@ describe("detectarTipoArquivo", () => {
 });
 
 const ALUNO = "10000000-0000-4000-8000-000000000001";
-const ORIGEM = "https://hidromonsenhor.web.app";
+const ORIGEM = "https://sistema-hidro-monsenhor-demo.vercel.app";
 const AGORA = Date.parse("2026-12-08T12:00:00Z");
 
 type Objeto = { conteudo: Uint8Array; id: string; criadoEm: string; acessivel?: boolean };
