@@ -37,6 +37,11 @@ insert into storage.objects (bucket_id, name) values
   ('documentos-aluno', '10000000-0000-0000-0000-000000000001/atestado-1.pdf'),
   ('documentos-aluno', '10000000-0000-0000-0000-000000000002/atestado-2.pdf');
 
+-- Conteúdo já conferido pela Edge Function verificar-arquivo-documento
+-- (auditoria 2026-12-08, Etapa 8): sem isto as RPCs recusam o caminho.
+insert into public.arquivos_verificados (objeto_id, caminho, tipo)
+select id, name, 'pdf' from storage.objects where bucket_id = 'documentos-aluno' and name like '10000000-%';
+
 -- Helper: entra como um usuário (ou anon) dentro da transação atual.
 create function pg_temp.como(p_uid text) returns void language plpgsql as $$
 begin
