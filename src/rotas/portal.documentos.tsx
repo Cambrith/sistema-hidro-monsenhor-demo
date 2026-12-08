@@ -3,6 +3,11 @@ import { useEffect, useRef, useState } from "react";
 import { supabaseAluno } from "@/utilitarios/supabase";
 import { getSessaoAluno, type SessaoAluno } from "@/utilitarios/autenticacao-aluno";
 import { statusValidade } from "@/utilitarios/validade";
+import {
+  identificarArquivoDocumento,
+  MENSAGEM_ARQUIVO_INVALIDO,
+  verificarArquivosNoServidor,
+} from "@/utilitarios/arquivo-documento";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/componentes/ui/card";
 import { Button } from "@/componentes/ui/button";
 import { Badge } from "@/componentes/ui/badge";
@@ -57,6 +62,7 @@ function validarArquivo(arquivo: File): string | null {
 
 function mensagemErroEnvio(erro: unknown): string {
   const msg = erro instanceof Error ? erro.message : "";
+  if (msg === MENSAGEM_ARQUIVO_INVALIDO) return msg;
   if (msg.includes("ainda válido")) {
     return "Esse documento ainda está válido. Não é necessário reenviar.";
   }
@@ -148,12 +154,20 @@ function PortalDocumentos() {
       return;
     }
 
+    // O tipo real vem dos primeiros bytes (magic bytes), não do nome.
+    const identificados = [];
     for (const arquivo of arquivos) {
       const erroValidacao = validarArquivo(arquivo);
       if (erroValidacao) {
         toast.error(erroValidacao);
         return;
       }
+      const identificado = await identificarArquivoDocumento(arquivo);
+      if (!identificado) {
+        toast.error(MENSAGEM_ARQUIVO_INVALIDO);
+        return;
+      }
+      identificados.push({ arquivo, ...identificado });
     }
 
     setEnviando(tipo);
@@ -162,19 +176,21 @@ function PortalDocumentos() {
       const caminhos: string[] = [];
       const nomes: string[] = [];
 
-      for (const arquivo of arquivos) {
-        const ext = arquivo.name.split(".").pop();
-        const caminho = `${session.id}/${tipo}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+      for (const { arquivo, extensao, mime } of identificados) {
+        const caminho = `${session.id}/${tipo}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${extensao}`;
 
         const { error: uploadError } = await supabaseAluno.storage
           .from("documentos-aluno")
-          .upload(caminho, arquivo, { upsert: false });
+          .upload(caminho, arquivo, { upsert: false, contentType: mime });
 
         if (uploadError) throw uploadError;
 
         caminhos.push(caminho);
         nomes.push(arquivo.name);
       }
+
+      // O servidor confere o conteúdo de novo antes de aceitar o documento.
+      await verificarArquivosNoServidor(supabaseAluno, caminhos);
 
       const forcar = tipo === "atestado" ? forcarAtestado : forcarParq;
 

@@ -3,6 +3,11 @@ import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/utilitarios/supabase";
 import { getSessao } from "@/utilitarios/autenticacao";
 import { pontuarTexto } from "@/utilitarios/relevancia-busca";
+import {
+  identificarArquivoDocumento,
+  MENSAGEM_ARQUIVO_INVALIDO,
+  verificarArquivosNoServidor,
+} from "@/utilitarios/arquivo-documento";
 import { Input } from "@/componentes/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/componentes/ui/card";
 import { Badge } from "@/componentes/ui/badge";
@@ -641,9 +646,25 @@ function RegistrarDialog({
       toast.error("Anexe ao menos um arquivo (foto ou PDF do documento).");
       return;
     }
+    // Mesmo teto do banco (documentos_aluno_nome_arquivo_tamanho).
+    if (arquivos.length > 10) {
+      toast.error("Anexe no máximo 10 arquivos.");
+      return;
+    }
     if (!validade) {
       toast.error("Informe a data de validade.");
       return;
+    }
+
+    // O tipo real vem dos primeiros bytes (magic bytes), não do nome.
+    const identificados = [];
+    for (const arquivo of arquivos) {
+      const identificado = await identificarArquivoDocumento(arquivo);
+      if (!identificado) {
+        toast.error(`${arquivo.name}: ${MENSAGEM_ARQUIVO_INVALIDO}`);
+        return;
+      }
+      identificados.push({ arquivo, ...identificado });
     }
 
     setSalvando(true);
@@ -652,19 +673,21 @@ function RegistrarDialog({
       const caminhos: string[] = [];
       const nomes: string[] = [];
 
-      for (const arquivo of arquivos) {
-        const ext = arquivo.name.split(".").pop();
-        const caminho = `${aluno.id}/${tipo}-manual-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+      for (const { arquivo, extensao, mime } of identificados) {
+        const caminho = `${aluno.id}/${tipo}-manual-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${extensao}`;
 
         const { error: uploadError } = await supabase.storage
           .from("documentos-aluno")
-          .upload(caminho, arquivo, { upsert: false });
+          .upload(caminho, arquivo, { upsert: false, contentType: mime });
 
         if (uploadError) throw uploadError;
 
         caminhos.push(caminho);
         nomes.push(arquivo.name);
       }
+
+      // O servidor confere o conteúdo de novo antes de aceitar o documento.
+      await verificarArquivosNoServidor(supabase, caminhos);
 
       const { error } = await supabase.rpc("admin_registrar_documento", {
         p_aluno_id: aluno.id,

@@ -24,6 +24,11 @@ insert into storage.objects (bucket_id, name) values
   ('documentos-aluno', '40000000-0000-0000-0000-000000000001/atestado-manual-1.pdf'),
   ('documentos-aluno', '40000000-0000-0000-0000-000000000002/atestado-manual-2.pdf');
 
+-- Conteúdo já conferido pela Edge Function verificar-arquivo-documento
+-- (auditoria 2026-12-08, Etapa 8): sem isto as RPCs recusam o caminho.
+insert into public.arquivos_verificados (objeto_id, caminho, tipo)
+select id, name, 'pdf' from storage.objects where bucket_id = 'documentos-aluno' and name like '40000000-%';
+
 -- Documento antigo com caminho de outro aluno gravado (como era possível
 -- antes desta correção): a exclusão não pode devolvê-lo.
 insert into public.documentos_aluno (id, aluno_id, tipo, nome_arquivo, url, status) values
