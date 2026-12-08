@@ -229,8 +229,12 @@ da demonstração ao vivo.
 
 ## Autoria e licença
 
-Desenvolvido por **Enzo Campbell** ([@Cambrith](https://github.com/Cambrith)),
-com a equipe **A.T.L.A.S.**: Gabriel Martins, João Vitor Ramos, Lucas Ribeiro
-e Miguel Rodrigues.
+Desenvolvido por **Enzo Campbell** ([@Cambrith](https://github.com/Cambrith)).
 
 Distribuído sob a **Apache License 2.0**. Veja o arquivo [`LICENSE`](./LICENSE).
+
+### Agradecimentos
+
+À equipe **A.T.L.A.S.** (Curso Técnico em Informática — Liceu São José de
+Itaipava), pela colaboração no levantamento de requisitos e nos testes
+funcionais.
